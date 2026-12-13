@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قلم الأستاذ</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-maskable.png"><meta name="theme-color" content="#fd5852">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6f4;--card:#fff;--ink:#2b2230;--mute:#7a6b76;--line:#f1d9da;--a:#c5033f;--grad:linear-gradient(135deg,#fd7153,#fd5852 35%,#c5033f);--bad:#ffe1e1}
+:root[data-theme=dark]{--bg:#2b262c;--card:#373039;--ink:#f8eef1;--mute:#bcacb6;--line:#4d434f;--a:#ff7a6b;--bad:#66262f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.7 Tajawal,sans-serif;background:var(--bg);color:var(--ink);transition:background .25s,color .25s}
+header{background:var(--grad);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 46px;border-radius:0 0 28px 28px}
+.bar{display:flex;align-items:center;gap:10px;max-width:800px;margin:auto}
+.bar img{width:48px;height:48px;border-radius:12px;box-shadow:0 4px 12px #0004}
+h1{font:700 1.7rem 'Aref Ruqaa',serif;margin:0;flex:1}
+header button{background:#fff3;border:0;color:#fff;margin:0;padding:6px 12px}
+header p{max-width:800px;margin:10px auto 0}
+main{max-width:800px;margin:-28px auto 0;padding:0 14px 32px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px #6b00221a}
+input,button,label.btn{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 16px}
+button,label.btn{cursor:pointer;display:inline-block;margin:4px 0;transition:transform .12s}
+button:active,label.btn:active{transform:scale(.96)}
+.main{background:var(--grad);border:0;color:#fff;font-weight:700}
+input[type=file]{position:absolute;opacity:0;width:1px}
+:focus-visible,label:focus-within{outline:3px solid var(--a)}
+#name,#key,#model{width:100%;margin:6px 0}
+#tabs button.on{border-color:var(--a);color:var(--a);font-weight:700}
+img{max-width:100%;border-radius:12px}summary{cursor:pointer}small{color:var(--mute)}
+.wrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--line);padding:6px 10px;min-width:70px;text-align:center}
+th{color:var(--a)}td.q{background:var(--bad)}
+#msg{color:var(--a);font-weight:700;margin:6px 0}
+#msg.load::after{content:"";display:inline-block;width:14px;height:14px;margin-inline-start:8px;border:2px solid;border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><header><div class="bar"><img src="icon-192.png" alt=""><h1>قلم الأستاذ</h1><button id="inst">تثبيت</button><button id="mode" aria-label="الوضع الليلي">🌙</button></div><p>صوّر كشف النقاط، راجعه، ثم صدّره إلى إكسل.</p></header>
+<main><details id="set" class="card"><summary>الإعدادات (مرة واحدة)</summary>
+<input id="key" type="password" placeholder="مفتاح Gemini API" dir="ltr">
+<input id="model" dir="ltr" aria-label="اسم النموذج">
+<small>احصل على المفتاح من aistudio.google.com. يُحفظ في هذا الجهاز فقط.</small></details>
+<section class="card"><div id="tabs"></div>
+<input id="name" placeholder="اسم الفصل، مثال: 3 متوسط 2">
+<label class="btn main">📷 تصوير الكشف<input type="file" accept="image/*" capture="environment"></label>
+<label class="btn">اختيار صورة<input type="file" accept="image/*"></label>
+<button id="new">فصل جديد</button>
+<p id="msg" role="status"></p></section>
+<details id="pbox" class="card" hidden open><summary>الصورة للمقارنة</summary><img id="photo" alt="صورة الكشف"></details>
+<div id="edit" class="card" hidden>
+<p>قارن كل خانة بالورقة. اضغط على الخانة لتصحيحها، والخانات الحمراء غير واضحة.</p>
+<div class="wrap"><table id="t"></table></div>
+<button id="row">إضافة سطر</button> <button id="del">حذف الفصل</button>
+<button id="xl" class="main">تنزيل ملف إكسل</button></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+let list=[],cur=-1,photos={};
+try{list=JSON.parse(localStorage.rasd||'[]');$('key').value=localStorage.rkey||'';$('model').value=localStorage.rmodel||'gemini-flash-latest'}catch(e){}
+if(list.length)cur=0;
+if(!$('key').value)$('set').open=true;
+const save=()=>{try{localStorage.rasd=JSON.stringify(list)}catch(e){$('msg').textContent='تعذّر الحفظ، نزّل الملف الآن.'}};
+$('key').onchange=e=>localStorage.rkey=e.target.value.trim();
+$('model').onchange=e=>localStorage.rmodel=e.target.value.trim();
+function draw(){
+ const c=list[cur];
+ $('tabs').innerHTML='';
+ list.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.name;b.className=i==cur?'on':'';b.onclick=()=>{cur=i;draw()};$('tabs').append(b,' ')});
+ $('name').value=c?c.name:'';
+ $('edit').hidden=!c;
+ $('pbox').hidden=!(c&&photos[c.id]);
+ if(!c)return;
+ if(photos[c.id])$('photo').src=photos[c.id];
+ const t=$('t');t.innerHTML='';
+ [c.headers,...c.rows].forEach((r,i)=>{const tr=t.insertRow();r.forEach((v,j)=>{
+  const td=document.createElement(i?'td':'th');td.textContent=v;td.contentEditable=true;
+  if(String(v).includes('؟'))td.className='q';
+  td.oninput=()=>{r[j]=td.textContent.trim();td.classList.toggle('q',r[j].includes('؟'));save()};
+  tr.append(td)})});
+}
+$('name').onchange=e=>{if(list[cur]){list[cur].name=e.target.value.trim()||'فصل';save();draw()}};
+$('new').onclick=()=>{cur=-1;draw();$('msg').textContent='اكتب اسم الفصل ثم صوّر الكشف.'};
+$('row').onclick=()=>{list[cur].rows.push(list[cur].headers.map(()=>''));save();draw()};
+$('del').onclick=()=>{if(confirm('حذف هذا الفصل؟')){list.splice(cur,1);cur=list.length?0:-1;save();draw()}};
+async function shrink(f){
+ const b=await createImageBitmap(f),s=Math.min(1,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');
+ c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.9);
+}
+const PROMPT='انسخ جدول النقاط المكتوب بخط اليد في الصورة حرفيا دون أي تصحيح أو حساب أو ترتيب. حافظ على ترتيب الأعمدة من اليمين إلى اليسار وعلى الأسطر والفواصل العشرية كما هي. الخانة الفارغة "" وغير المقروءة "؟" ولا تخمّن. أجب بـ JSON فقط: {"headers":[],"rows":[[]]}';
+document.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=async()=>{
+ const f=inp.files[0];inp.value='';if(!f)return;
+ const key=$('key').value.trim();
+ if(!key){$('set').open=true;$('msg').textContent='أدخل مفتاح API أولا.';return}
+ const target=list[cur],name=$('name').value.trim()||'فصل '+(list.length+1);
+ $('msg').textContent='جارٍ قراءة الكشف…';$('msg').classList.add('load');
+ try{
+  const url=await shrink(f);
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value.trim()}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:url.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const d=await res.json();
+  if(!res.ok)throw Error(d.error?.message||res.status);
+  const j=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''));
+  const n=Math.max(j.headers.length,...j.rows.map(r=>r.length));
+  const fit=r=>Array.from({length:n},(_,i)=>String(r[i]??''));
+  let c=target;
+  if(c&&c.headers.length==n&&confirm('إضافة هذه الصفحة إلى «'+c.name+'»؟ (إلغاء = فصل مستقل)'))c.rows.push(...j.rows.map(fit));
+  else{c={id:Date.now(),name:target?'فصل '+(list.length+1):name,headers:fit(j.headers),rows:j.rows.map(fit)};list.push(c)}
+  cur=list.indexOf(c);photos[c.id]=url;save();draw();$('msg').textContent='تمت القراءة. راجع الخانات قبل التنزيل.';
+ }catch(e){$('msg').textContent='لم تتم القراءة: '+e.message+' — تحقق من المفتاح والاتصال ووضوح الصورة.'}
+ $('msg').classList.remove('load');
+});
+function cell(v){
+ const s=v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٫]/,'.');
+ if(!/^(0|[1-9]\d*)(\.\d+)?$/.test(s))return{t:'s',v};
+ const k=(s.split('.')[1]||'').length;
+ return{t:'n',v:+s,z:k?'0.'+'0'.repeat(k):'0'};
+}
+$('xl').onclick=()=>{
+ const wb=XLSX.utils.book_new(),used=new Set();
+ list.forEach(c=>{
+  const rows=[c.headers,...c.rows],ws={};
+  rows.forEach((r,i)=>r.forEach((v,j)=>ws[XLSX.utils.encode_cell({r:i,c:j})]=cell(v)));
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:c.headers.length-1}});
+  ws['!cols']=c.headers.map((_,j)=>({wch:Math.max(10,...rows.map(r=>(r[j]||'').length+2))}));
+  const base=c.name.replace(/[\[\]:*?\/\\]/g,'-').slice(0,27)||'فصل';
+  let n=base,i=2;while(used.has(n.toLowerCase()))n=base+' '+i++;
+  used.add(n.toLowerCase());XLSX.utils.book_append_sheet(wb,ws,n);
+ });
+ wb.Workbook={Views:[{RTL:true}]};
+ XLSX.writeFile(wb,'نقاط_الفصول.xlsx');
+};
+const root=document.documentElement;
+function theme(d){root.dataset.theme=d?'dark':'light';$('mode').textContent=d?'☀️':'🌙'}
+let t0;try{t0=localStorage.rtheme}catch(e){}
+theme(t0?t0=='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+$('mode').onclick=()=>{const d=root.dataset.theme!='dark';theme(d);try{localStorage.rtheme=d?'dark':'light'}catch(e){}};
+let ask;
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(installed)$('inst').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('inst').onclick=async()=>{
+ if(ask){ask.prompt();await ask.userChoice;ask=null}
+ else alert(/iphone|ipad/i.test(navigator.userAgent)?'في Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+};
+draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

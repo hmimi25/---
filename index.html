@@ -22,7 +22,7 @@ button:active,label.btn:active{transform:scale(.96)}
 .main{background:var(--grad);border:0;color:#fff;font-weight:700}
 input[type=file]{position:absolute;opacity:0;width:1px}
 :focus-visible,label:focus-within{outline:3px solid var(--a)}
-#name,#key,#model{width:100%;margin:6px 0}
+#name{width:100%;margin:6px 0}
 #tabs button.on{border-color:var(--a);color:var(--a);font-weight:700}
 img{max-width:100%;border-radius:12px}summary{cursor:pointer}small{color:var(--mute)}
 .wrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;margin:8px 0}
@@ -34,11 +34,7 @@ th{color:var(--a)}td.q{background:var(--bad)}
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><header><div class="bar"><img src="icon-192.png" alt=""><h1>قلم الأستاذ</h1><button id="inst">تثبيت</button><button id="mode" aria-label="الوضع الليلي">🌙</button></div><p>صوّر كشف النقاط، راجعه، ثم صدّره إلى إكسل.</p></header>
-<main><details id="set" class="card"><summary>الإعدادات (مرة واحدة)</summary>
-<input id="key" type="password" placeholder="مفتاح Gemini API" dir="ltr">
-<input id="model" dir="ltr" aria-label="اسم النموذج">
-<small>احصل على المفتاح من aistudio.google.com. يُحفظ في هذا الجهاز فقط.</small></details>
-<section class="card"><div id="tabs"></div>
+<main><section class="card"><div id="tabs"></div>
 <input id="name" placeholder="اسم الفصل، مثال: 3 متوسط 2">
 <label class="btn main">📷 تصوير الكشف<input type="file" accept="image/*" capture="environment"></label>
 <label class="btn">اختيار صورة<input type="file" accept="image/*"></label>
@@ -46,7 +42,7 @@ th{color:var(--a)}td.q{background:var(--bad)}
 <p id="msg" role="status"></p></section>
 <details id="pbox" class="card" hidden open><summary>الصورة للمقارنة</summary><img id="photo" alt="صورة الكشف"></details>
 <div id="edit" class="card" hidden>
-<p>قارن كل خانة بالورقة. اضغط على الخانة لتصحيحها، والخانات الحمراء غير واضحة.</p>
+<p>قارن كل خانة بالورقة. اضغط على الخانة لتصحيحها، والخانة الحمراء اختلفت فيها القراءتان أو لم تتضح.</p>
 <div class="wrap"><table id="t"></table></div>
 <button id="row">إضافة سطر</button> <button id="del">حذف الفصل</button>
 <button id="xl" class="main">تنزيل ملف إكسل</button></div>
@@ -54,13 +50,12 @@ th{color:var(--a)}td.q{background:var(--bad)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const $=i=>document.getElementById(i);
+// ضع هنا رابط الخادم من Cloudflare
+const API='';
 let list=[],cur=-1,photos={};
-try{list=JSON.parse(localStorage.rasd||'[]');$('key').value=localStorage.rkey||'';$('model').value=localStorage.rmodel||'gemini-flash-latest'}catch(e){}
+try{list=JSON.parse(localStorage.rasd||'[]');localStorage.removeItem('rkey')}catch(e){}
 if(list.length)cur=0;
-if(!$('key').value)$('set').open=true;
 const save=()=>{try{localStorage.rasd=JSON.stringify(list)}catch(e){$('msg').textContent='تعذّر الحفظ، نزّل الملف الآن.'}};
-$('key').onchange=e=>localStorage.rkey=e.target.value.trim();
-$('model').onchange=e=>localStorage.rmodel=e.target.value.trim();
 function draw(){
  const c=list[cur];
  $('tabs').innerHTML='';
@@ -86,27 +81,28 @@ async function shrink(f){
  c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  return c.toDataURL('image/jpeg',.9);
 }
-const PROMPT='انسخ جدول النقاط المكتوب بخط اليد في الصورة حرفيا دون أي تصحيح أو حساب أو ترتيب. حافظ على ترتيب الأعمدة من اليمين إلى اليسار وعلى الأسطر والفواصل العشرية كما هي. الخانة الفارغة "" وغير المقروءة "؟" ولا تخمّن. أجب بـ JSON فقط: {"headers":[],"rows":[[]]}';
 document.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=async()=>{
  const f=inp.files[0];inp.value='';if(!f)return;
- const key=$('key').value.trim();
- if(!key){$('set').open=true;$('msg').textContent='أدخل مفتاح API أولا.';return}
+ if(!API){$('msg').textContent='الخدمة غير مفعّلة بعد.';return}
  const target=list[cur],name=$('name').value.trim()||'فصل '+(list.length+1);
  $('msg').textContent='جارٍ قراءة الكشف…';$('msg').classList.add('load');
  try{
   const url=await shrink(f);
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value.trim()}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-   body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:url.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});
-  const d=await res.json();
-  if(!res.ok)throw Error(d.error?.message||res.status);
-  const j=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''));
+  const body=url.split(',')[1];
+  const read=async()=>{const res=await fetch(API,{method:'POST',body}),d=await res.json();
+   if(!res.ok)throw Error(d.error?.message||res.status);
+   return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''))};
+  const [x,y]=await Promise.all([read(),read()]);
+  const norm=v=>String(v??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٫]/,'.');
+  const w=Math.max(x.headers.length,...x.rows.map(r=>r.length),...y.rows.map(r=>r.length));
+  const j={headers:x.headers,rows:Array.from({length:Math.max(x.rows.length,y.rows.length)},(_,i)=>Array.from({length:w},(_,k)=>{const a=x.rows[i]?.[k]??'',b=y.rows[i]?.[k]??'';return norm(a)===norm(b)?a:a+' ؟ '+b}))};
   const n=Math.max(j.headers.length,...j.rows.map(r=>r.length));
   const fit=r=>Array.from({length:n},(_,i)=>String(r[i]??''));
   let c=target;
   if(c&&c.headers.length==n&&confirm('إضافة هذه الصفحة إلى «'+c.name+'»؟ (إلغاء = فصل مستقل)'))c.rows.push(...j.rows.map(fit));
   else{c={id:Date.now(),name:target?'فصل '+(list.length+1):name,headers:fit(j.headers),rows:j.rows.map(fit)};list.push(c)}
   cur=list.indexOf(c);photos[c.id]=url;save();draw();$('msg').textContent='تمت القراءة. راجع الخانات قبل التنزيل.';
- }catch(e){$('msg').textContent='لم تتم القراءة: '+e.message+' — تحقق من المفتاح والاتصال ووضوح الصورة.'}
+ }catch(e){$('msg').textContent='لم تتم القراءة: '+e.message+' — تحقق من الاتصال ووضوح الصورة.'}
  $('msg').classList.remove('load');
 });
 function cell(v){
@@ -116,6 +112,7 @@ function cell(v){
  return{t:'n',v:+s,z:k?'0.'+'0'.repeat(k):'0'};
 }
 $('xl').onclick=()=>{
+ if(list.some(c=>[c.headers,...c.rows].some(r=>r.some(v=>String(v).includes('؟'))))){$('msg').textContent='صحّح الخانات الحمراء في كل الفصول قبل التنزيل.';$('msg').scrollIntoView();return}
  const wb=XLSX.utils.book_new(),used=new Set();
  list.forEach(c=>{
   const rows=[c.headers,...c.rows],ws={};

@@ -11,128 +11,155 @@
 <style>
 :root{--bg:#f4f7fe;--card:#fff;--fg:#0f1b3d;--mut:#5b6785;--pri:#1d4ed8;--pri2:#e6edff;--ok:#0f9d58;--bad:#d93025;--ln:#dbe3f6;box-sizing:border-box}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1226;--card:#131d3a;--fg:#eaf0ff;--mut:#9aa7c9;--pri:#5b8cff;--pri2:#1b2a57;--ln:#26345f}}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif}
-body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-#app{max-width:560px;margin:0 auto;padding:14px}
-h1{font-size:26px;margin:6px 0}h2{font-size:19px;margin:16px 0 8px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior-y:none}
+body{padding:env(safe-area-inset-top,0) 0 0}
+#app{max-width:560px;margin:0 auto;padding:10px 14px calc(104px + env(safe-area-inset-bottom,0px))}
+h1{font-size:24px;line-height:1.4;margin:10px 0}h2{font-size:18px;margin:16px 0 8px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .logo{font-weight:800;letter-spacing:.5px;color:var(--pri);font-size:22px}
+.steps{display:flex;gap:6px;margin:8px 0 10px}.steps i{flex:1;height:5px;border-radius:5px;background:var(--ln);transition:background .2s}.steps i.on{background:var(--pri)}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
-.btn{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--pri);color:#fff;font:700 17px inherit;font-family:inherit;margin:10px 0;text-align:center;line-height:54px;cursor:pointer}
-.btn.sec{background:var(--pri2);color:var(--pri)}.btn:disabled{opacity:.4}
-.sm{min-height:38px;line-height:38px;width:auto;padding:0 14px;display:inline-block;font-size:14px;margin:0}
+.sub{font-size:13px;color:var(--mut)}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:17px;font-family:inherit;margin:10px 0;text-align:center;line-height:54px;cursor:pointer}
+.btn:active,.chip:active{transform:scale(.97)}
+.btn.sec{background:var(--pri2);color:var(--pri)}.btn:disabled{opacity:.4}.btn.two{line-height:1.35;padding:8px 10px}
+.hero{display:flex;align-items:center;justify-content:center;min-height:150px;border:2px dashed var(--pri);border-radius:18px;color:var(--pri);font-weight:800;font-size:20px;background:var(--pri2);margin:14px 0;text-align:center;cursor:pointer}
+.bottom{position:fixed;inset:auto 0 0 0;max-width:560px;margin:0 auto;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--ln);z-index:5}
+.bottom .btn{margin:0;flex:1}.bottom .btn.sec{flex:0 0 32%}
 label{display:block;font-size:14px;color:var(--mut);margin:8px 0 4px}
-select,input[type=number],input[type=text]{width:100%;min-height:48px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;padding:0 10px}
-.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
-.row .n{flex:1;font-weight:600}.row .ex{font-size:12px;color:var(--mut)}
-.g{width:96px!important;min-height:54px!important;font-size:24px!important;text-align:center;direction:ltr;font-weight:700;border:2px solid var(--ln)!important}
+select,input[type=number],input[type=text]{width:100%;min-height:48px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--fg);font-family:inherit;font-size:16px;padding:0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-weight:600;font-size:15px;font-family:inherit;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sticky{position:sticky;top:0;background:var(--bg);padding:4px 0 6px;z-index:4}
+.pr{display:flex;justify-content:space-between;font-size:14px;margin:2px 0 4px}
+.bar{height:8px;background:var(--pri2);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);width:0;transition:width .25s}
+.st{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:10px 12px;margin:8px 0;transition:border-color .15s}
+.st.act{border-color:var(--pri)}.st.done{border-color:var(--ok)}.st.act.done{border-color:var(--pri)}
+.st .nm{flex:1;font-weight:700;font-size:17px;line-height:1.35;min-width:0}
+.g{width:92px!important;min-height:56px!important;font-size:26px!important;text-align:center;direction:ltr;font-weight:700;border:2px solid var(--ln)!important;flex:0 0 auto}
 .g.d{border-color:var(--ok)!important}.g.e{border-color:var(--bad)!important}
-.bar{height:8px;background:var(--pri2);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);width:0}
+select.rm{min-height:38px;font-size:14px;margin-top:6px;width:100%}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:26px}.stat span{font-size:13px;color:var(--mut)}
+details.card summary{cursor:pointer;font-weight:700;min-height:32px}
 .warn{background:#fff6e0;color:#6b4a00;border-radius:10px;padding:10px;font-size:14px}
 .bad{color:var(--bad)}.ok{color:var(--ok)}
-.chk{display:flex;gap:8px;align-items:center;padding:6px 0}.chk input{width:22px;height:22px}
-ul{margin:6px 0;padding-inline-start:20px;font-size:14px;max-height:140px;overflow:auto}
-.sticky{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:16px;color:var(--fg)}.chk input{width:24px;height:24px}
+ul{margin:6px 0;padding-inline-start:20px;font-size:14px;max-height:160px;overflow:auto}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
-const TR={ar:{s:'تعبئة النقاط في ملف Excel الرسمي دون مساس بالأصل',imp:'استيراد ملف Excel',res:'متابعة العمل المحفوظ',an:'تحليل الملف',sh:'الورقة',hr:'رقم صف العناوين',nc:'عمود الأسماء',cols:'أعمدة النقاط',st:'تلميذ',go:'متابعة',ent:'إدخال النقاط',cl:'القسم',sb:'المادة',dn:'منجز',rv:'المراجعة النهائية',ms:'نقاط ناقصة',iv:'قيم غير صالحة',dp:'أسماء مكررة',ow:'خلايا موجودة سيتم استبدالها',ok:'راجعتُ كل شيء وأؤكد التصدير',ex:'تنزيل الملف المكتمل',bk:'رجوع',mx:'أقصى نقطة',old:'موجود',wr:'تنبيه: قد تُفقد عناصر Excel المتقدمة (مخططات، ماكرو، أزرار). الملف الأصلي لا يُعدَّل أبداً، وتُنشأ نسخة جديدة.',nof:'لم يُعثر على تلاميذ في هذه الورقة. عدّل صف العناوين أو عمود الأسماء.',wd:'ستُكتب',err:'تعذّر فتح الملف. استعمل ملف .xlsx سليماً.',ph:'سيتم تعبئة',pick:'اختر مادة واحدة على الأقل لها نقاط',none:'لا شيء',imgs:'الورقة تحتوي صوراً قد لا تُحفظ'},fr:{s:'Saisie des notes dans votre fichier Excel officiel, sans modifier l’original',imp:'Importer un fichier Excel',res:'Reprendre le travail enregistré',an:'Analyse du fichier',sh:'Feuille',hr:'Ligne des titres',nc:'Colonne des noms',cols:'Colonnes de notes',st:'élèves',go:'Continuer',ent:'Saisie des notes',cl:'Classe',sb:'Matière',dn:'Faits',rv:'Vérification finale',ms:'Notes manquantes',iv:'Valeurs invalides',dp:'Noms en double',ow:'Cellules existantes remplacées',ok:'J’ai tout vérifié, je confirme l’export',ex:'Télécharger le fichier complété',bk:'Retour',mx:'Note maximale',old:'Existant',wr:'Attention : certains éléments avancés d’Excel peuvent être perdus (graphiques, macros, boutons). L’original n’est jamais modifié ; une copie est créée.',nof:'Aucun élève trouvé. Corrigez la ligne des titres ou la colonne des noms.',wd:'Écrites',err:'Impossible d’ouvrir le fichier. Utilisez un .xlsx valide.',ph:'Seront remplies',pick:'Choisissez au moins une matière avec des notes',none:'Aucun',imgs:'La feuille contient des images qui peuvent être perdues'}};
+const TR={ar:{s:'تعبئة النقاط في ملف Excel الرسمي دون مساس بالأصل',imp:'استيراد ملف Excel',res:'متابعة العمل المحفوظ',an:'تحليل الملف',sh:'الورقة',hr:'رقم صف العناوين',nc:'عمود الأسماء',cols:'أعمدة النقاط',st:'تلميذ',go:'متابعة',ent:'إدخال النقاط',cl:'القسم',sb:'المادة',dn:'منجز',rv:'المراجعة النهائية',ms:'نقاط ناقصة',iv:'قيم غير صالحة',dp:'أسماء مكررة',ow:'خلايا موجودة سيتم استبدالها',ok:'راجعتُ كل شيء وأؤكد التصدير',ex:'تنزيل الملف المكتمل',bk:'رجوع',mx:'أقصى نقطة',old:'موجود',wr:'تنبيه: قد تُفقد عناصر Excel المتقدمة (مخططات، ماكرو، أزرار). الملف الأصلي لا يُعدَّل أبداً، وتُنشأ نسخة جديدة.',nof:'لم يُعثر على تلاميذ في هذه الورقة. عدّل صف العناوين أو عمود الأسماء.',wd:'ستُكتب',err:'تعذّر فتح الملف. استعمل ملف .xlsx سليماً.',ph:'سيتم تعبئة',pick:'اختر مادة واحدة على الأقل لها نقاط',none:'لا شيء',imgs:'الورقة تحتوي صوراً قد لا تُحفظ',rl:'قائمة الملاحظات',rc:'عمود الملاحظة',rp:'من (%)',rt:'نص الملاحظة',ad:'إضافة ملاحظة',fo:'عرض اللقب فقط (أول كلمة)',rn:'بدون',rh:'تُملأ الملاحظة تلقائياً حسب النقطة، كنسبة من أقصى نقطة. عدّل النصوص والنسب كما تشاء.',rw:'ملاحظات ستُكتب',sv:'تم الحفظ',fn:'عمود الاسم الشخصي',adv:'إعدادات متقدمة'},fr:{s:'Saisie des notes dans votre fichier Excel officiel, sans modifier l’original',imp:'Importer un fichier Excel',res:'Reprendre le travail enregistré',an:'Analyse du fichier',sh:'Feuille',hr:'Ligne des titres',nc:'Colonne des noms',cols:'Colonnes de notes',st:'élèves',go:'Continuer',ent:'Saisie des notes',cl:'Classe',sb:'Matière',dn:'Faits',rv:'Vérification finale',ms:'Notes manquantes',iv:'Valeurs invalides',dp:'Noms en double',ow:'Cellules existantes remplacées',ok:'J’ai tout vérifié, je confirme l’export',ex:'Télécharger le fichier complété',bk:'Retour',mx:'Note maximale',old:'Existant',wr:'Attention : certains éléments avancés d’Excel peuvent être perdus (graphiques, macros, boutons). L’original n’est jamais modifié ; une copie est créée.',nof:'Aucun élève trouvé. Corrigez la ligne des titres ou la colonne des noms.',wd:'Écrites',err:'Impossible d’ouvrir le fichier. Utilisez un .xlsx valide.',ph:'Seront remplies',pick:'Choisissez au moins une matière avec des notes',none:'Aucun',imgs:'La feuille contient des images qui peuvent être perdues',rl:'Liste des appréciations',rc:'Colonne d’appréciation',rp:'À partir de (%)',rt:'Texte',ad:'Ajouter',fo:'Afficher le nom de famille seulement',rn:'Aucune',rh:'L’appréciation est remplie automatiquement selon la note (en % de la note maximale). Modifiez les textes et les seuils.',rw:'Appréciations écrites',sv:'Enregistré',fn:'Colonne du prénom',adv:'Réglages avancés'}};
 const $=s=>document.querySelector(s);
-let S={lang:'ar',scr:'home',max:10,grades:{},cfg:{},sheet:null,col:null,saved:null,wb:null,buf:null,fname:''};
+let S={lang:'ar',scr:'home',max:10,grades:{},cfg:{},sheet:null,col:null,saved:null,wb:null,buf:null,fname:'',rem:{},rems:[{p:90,t:'ممتاز'},{p:80,t:'جيد جداً'},{p:70,t:'جيد'},{p:50,t:'متوسط'},{p:0,t:'يحتاج إلى مجهود أكبر'}]};
 const t=k=>TR[S.lang][k];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 const tx=c=>{let v=c.value;if(v==null)return'';if(typeof v==='object'){if(v instanceof Date)return v.toISOString().slice(0,10);if(v.richText)v=v.richText.map(x=>x.text).join('');else if('result'in v)v=v.result;else if(v.text)v=v.text;else return''}return String(v==null?'':v).trim()};
+const remarkOf=n=>{const p=n/S.max*100,l=[...S.rems].sort((a,b)=>b.p-a.p).find(x=>p>=x.p);return l?l.t:''};
+const rmE=(sn,c,r)=>{const a=S.rem[sn]=S.rem[sn]||{},b=a[c]=a[c]||{};return b[r]=b[r]||{t:'',m:0}};
 const num=v=>/^\d+([.,]\d+)?$/.test(String(v).trim())?parseFloat(String(v).replace(',','.')):NaN;
 // IndexedDB
 const db=()=>new Promise((r,j)=>{const q=indexedDB.open('nocta',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const put=async v=>{try{const d=await db();d.transaction('k','readwrite').objectStore('k').put(v,'s')}catch(e){}};
 const getS=async()=>{try{const d=await db();return await new Promise(r=>{const q=d.transaction('k').objectStore('k').get('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch(e){}};
-let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>put({buf:S.buf,fname:S.fname,cfg:S.cfg,grades:S.grades,max:S.max,lang:S.lang}),300)};
+let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{put({buf:S.buf,fname:S.fname,cfg:S.cfg,grades:S.grades,max:S.max,lang:S.lang,rem:S.rem,rems:S.rems});const q=$('#sv');if(q){q.textContent='✓ '+t('sv');setTimeout(()=>{q.textContent=''},1200)}},300)};
 // Excel analysis
 const SKIP=/^(n°?|#|رقم|الرقم|ر\.?ت|تاريخ|date|nom|prénom|prenom|اللقب|الاسم|اسم|لقب|الاسم واللقب|اللقب والاسم|ملاحظ|observ)/i;
-function auto(ws){const mr=Math.min(ws.rowCount,80),mc=Math.min(ws.columnCount,60);let hr=1,best=0;
- for(let r=1;r<=Math.min(mr,30);r++){const set=new Set();for(let c=1;c<=mc;c++){const x=tx(ws.getCell(r,c));if(x&&isNaN(+x))set.add(x)}if(set.size>best){best=set.size;hr=r}}
+const SUR=/^(ال)?لقب$|^nom$/i,PRE=/^(ال)?اسم$|^pr[ée]nom$/i,RMK=/ملاحظ|observ|appréc|تقدير|تقييم/i;
+function auto(ws,h){const mr=Math.min(ws.rowCount,80),mc=Math.min(ws.columnCount,60);let hr=h||1,best=0;
+ if(!h)for(let r=1;r<=Math.min(mr,30);r++){const set=new Set();for(let c=1;c<=mc;c++){const x=tx(ws.getCell(r,c));if(x&&isNaN(+x))set.add(x)}if(set.size>best){best=set.size;hr=r}}
  let nc=1,bn=0;for(let c=1;c<=mc;c++){let n=0;for(let r=hr+1;r<=mr;r++){const x=tx(ws.getCell(r,c));if(x&&isNaN(+x.replace(',','.')))n++}if(n>bn){bn=n;nc=c}}
- const off={};for(let c=1;c<=mc;c++){const l=tx(ws.getCell(hr,c));if(SKIP.test(l))off[c]=1}return{hr,nc,off}}
+ const hd=c=>tx(ws.getCell(hr,c));for(let c=1;c<=mc;c++)if(SUR.test(hd(c))){nc=c;break}
+ let pc=0;for(let c=1;c<=mc;c++)if(c!==nc&&PRE.test(hd(c))){pc=c;break}
+ const off={},rm={};for(let c=1;c<=mc;c++){const l=hd(c);if(SKIP.test(l)||RMK.test(l))off[c]=1}
+ for(let c=1;c<mc;c++)if(!off[c]&&hd(c)&&RMK.test(hd(c+1)))rm[c]=c+1;
+ return{hr,nc,off,pc,rm}}
 function derive(name){const ws=S.wb.getWorksheet(name),f=S.cfg[name],rows=[],cols=[];
- for(let r=f.hr+1;r<=ws.rowCount;r++){const n=tx(ws.getCell(r,f.nc));if(n&&isNaN(+n))rows.push({r,n})}
+ for(let r=f.hr+1;r<=ws.rowCount;r++){const n=tx(ws.getCell(r,f.nc));if(n&&isNaN(+n))rows.push({r,n,s:n+(f.pc?' '+tx(ws.getCell(r,f.pc)):'')})}
  for(let c=1;c<=Math.min(ws.columnCount,80);c++){const l=tx(ws.getCell(f.hr,c));if(c!==f.nc&&l)cols.push({c,l,on:!f.off[c]})}
- return{ws,rows,cols}}
+ return{ws,rows,cols,rcs:cols.filter(x=>RMK.test(x.l))}}
 // Navigation & views
 const go=s=>{S.scr=s;draw()};
 function setLang(l){S.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';save();draw()}
-const head=()=>`<div class="top"><span class="logo">NOCTA</span><button class="btn sec sm" data-a="lang">${S.lang==='ar'?'Français':'العربية'}</button></div>`;
-function draw(){const a=$('#app');({home:vHome,an:vAn,ent:vEnt,rv:vRv})[S.scr](a)}
-function vHome(a){a.innerHTML=`${head()}<h1>${t('s')}</h1>
-<label class="btn" for="f">${t('imp')}</label><input id="f" type="file" accept=".xlsx" hidden>
-${S.saved?`<button class="btn sec" data-a="resume">${t('res')} · ${esc(S.saved.fname)}</button>`:''}`}
+const STP={home:0,an:1,rl:1,ent:2,rv:3};
+const head=()=>`<div class="top"><span class="logo">NOCTA</span><button class="chip" style="min-height:36px" data-a="lang">${S.lang==='ar'?'Français':'العربية'}</button></div><div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=STP[S.scr]?'on':''}"></i>`).join('')}</div>`;
+function draw(){const a=$('#app');({home:vHome,an:vAn,ent:vEnt,rv:vRv,rl:vRl})[S.scr](a)}
+function vHome(a){a.innerHTML=`${head()}<h1>${t('s')}</h1><label class="hero" for="f">${t('imp')}</label><input id="f" type="file" accept=".xlsx" hidden>${S.saved?`<button class="btn sec two" data-a="resume">${t('res')}<br><span class="sub">${esc(S.saved.fname)}</span></button>`:''}`}
 function vAn(a){const names=S.wb.worksheets.map(w=>w.name);if(!S.sheet||!names.includes(S.sheet))S.sheet=names[0];
- const f=S.cfg[S.sheet],d=derive(S.sheet),mc=Math.min(d.ws.columnCount,60);
- a.innerHTML=`${head()}<h2>${t('an')}</h2><div class="card">
-<label>${t('sh')}</label><select data-c="sheet">${names.map(n=>`<option ${n===S.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select>
-<label>${t('hr')}</label><input type="number" min="1" value="${f.hr}" data-c="hr">
-<label>${t('nc')}</label><select data-c="nc">${Array.from({length:mc},(_,i)=>`<option value="${i+1}" ${i+1===f.nc?'selected':''}>${L(i+1)}</option>`).join('')}</select>
-<label>${t('mx')}</label><input type="number" min="1" value="${S.max}" data-c="max"></div>
-<div class="card"><b>${d.rows.length} ${t('st')}</b>: ${d.rows.slice(0,4).map(x=>esc(x.n)).join('، ')}${d.rows.length>4?'…':''}
-${d.rows.length?'':`<p class="bad">${t('nof')}</p>`}
-<h2>${t('cols')}</h2>${d.cols.map(c=>`<label class="chk"><input type="checkbox" data-c="col" value="${c.c}" ${c.on?'checked':''}>${L(c.c)} — ${esc(c.l)}</label>`).join('')}</div>
+ const f=S.cfg[S.sheet],d=derive(S.sheet),mc=Math.min(d.ws.columnCount,60),cc=d.cols.filter(c=>c.c!==f.pc&&!RMK.test(c.l));
+ const opt=(sel,none)=>(none?`<option value="0">${t('rn')}</option>`:'')+Array.from({length:mc},(_,i)=>`<option value="${i+1}" ${i+1===sel?'selected':''}>${L(i+1)}</option>`).join('');
+ a.innerHTML=`${head()}<h2>${t('an')}</h2>
+${names.length>1?`<div class="chips">${names.map(n=>`<button class="chip ${n===S.sheet?'on':''}" data-k="sh" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+<div class="card"><b>${d.rows.length} ${t('st')}</b><div class="sub">${d.rows.slice(0,3).map(x=>esc(x.s)).join('، ')}${d.rows.length>3?'…':''}</div>${d.rows.length?'':`<p class="bad">${t('nof')}</p>`}</div>
+<h2>${t('cols')}</h2><div class="chips wrap">${cc.map(c=>`<button class="chip ${c.on?'on':''}" data-k="ct" data-v="${c.c}">${esc(c.l)}</button>`).join('')}</div>
+<details class="card"><summary>${t('adv')}</summary><label>${t('hr')}</label><input type="number" min="1" value="${f.hr}" data-c="hr"><label>${t('nc')}</label><select data-c="nc">${opt(f.nc)}</select><label>${t('fn')}</label><select data-c="pc">${opt(f.pc||0,1)}</select><label>${t('mx')}</label><input type="number" min="1" value="${S.max}" data-c="max"></details>
 ${d.ws.getImages().length?`<p class="warn">${t('imgs')}</p>`:''}<p class="warn">${t('wr')}</p>
-<button class="btn" data-a="toEnt">${t('go')}</button><button class="btn sec" data-a="home">${t('bk')}</button>`}
+<button class="btn sec" data-a="rl">${t('rl')}</button>
+<div class="bottom"><button class="btn sec" data-a="home">${t('bk')}</button><button class="btn" data-a="toEnt">${t('go')}</button></div>`}
 function opts(){const o=[];S.wb.worksheets.forEach(w=>{const d=derive(w.name);if(d.rows.length&&d.cols.some(c=>c.on))o.push(w.name)});return o}
-function vEnt(a){const o=opts();if(!o.length){a.innerHTML=`${head()}<p class="bad">${t('nof')}</p><button class="btn sec" data-a="an">${t('bk')}</button>`;return}
+function rcOf(sn,d,c){const f=S.cfg[sn];f.rm=f.rm||{};if(f.rm[c]!==undefined)return f.rm[c];return d.rcs.length===1&&d.cols.filter(x=>x.on).length===1?d.rcs[0].c:0}
+const nextCol=()=>{const cs=derive(S.sheet).cols.filter(c=>c.on),i=cs.findIndex(c=>c.c===S.col);if(i>=0&&i<cs.length-1){S.col=cs[i+1].c;draw();return true}return false};
+function vEnt(a){const o=opts();if(!o.length){a.innerHTML=`${head()}<p class="bad">${t('nof')}</p><div class="bottom"><button class="btn sec" data-a="an">${t('bk')}</button></div>`;return}
  if(!o.includes(S.sheet))S.sheet=o[0];const d=derive(S.sheet),cs=d.cols.filter(c=>c.on);if(!cs.some(c=>c.c===S.col))S.col=cs[0].c;
- const g=((S.grades[S.sheet]||{})[S.col])||{};
- a.innerHTML=`<div class="sticky">${head()}<div style="display:flex;gap:8px"><select data-c="esheet">${o.map(n=>`<option ${n===S.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select><select data-c="ecol">${cs.map(c=>`<option value="${c.c}" ${c.c===S.col?'selected':''}>${esc(c.l)}</option>`).join('')}</select></div>
-<p style="margin:6px 0"><span id="cnt"></span></p><div class="bar"><i id="bar"></i></div></div>
-${d.rows.map((x,i)=>{const ex=tx(d.ws.getCell(x.r,S.col));return`<div class="row"><span class="n">${i+1}. ${esc(x.n)}${ex?`<br><span class="ex">${t('old')}: ${esc(ex)}</span>`:''}</span><input class="g" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-r="${x.r}" value="${esc(g[x.r]??'')}" placeholder="${esc(ex)}"></input></div>`}).join('')}
-<button class="btn" data-a="toRv">${t('rv')}</button><button class="btn sec" data-a="an">${t('bk')}</button>`;
- a.querySelectorAll('.g').forEach(i=>mark(i));cnt()}
-function mark(i){const v=i.value.trim();const n=num(v);i.classList.toggle('d',v!==''&&isFinite(n)&&n<=S.max);i.classList.toggle('e',v!==''&&!(isFinite(n)&&n<=S.max))}
+ const g=((S.grades[S.sheet]||{})[S.col])||{},rc=rcOf(S.sheet,d,S.col),rr=((S.rem[S.sheet]||{})[S.col])||{};S.rcCur=rc;
+ const chip=(k,v,on,l)=>`<button class="chip ${on?'on':''}" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`;
+ a.innerHTML=`${head()}<div class="sticky">${o.length>1?`<div class="chips">${o.map(n=>chip('es',n,n===S.sheet,n)).join('')}</div>`:''}<div class="chips">${cs.map(c=>chip('ec',c.c,c.c===S.col,c.l)).join('')}</div>
+<div class="pr"><span id="cnt"></span><span id="sv" class="ok"></span></div><div class="bar"><i id="bar"></i></div></div>
+${d.rows.map((x,i)=>{const ex=tx(d.ws.getCell(x.r,S.col));return`<div class="st"><div class="nm">${i+1}. ${esc(x.s)}${ex?`<div class="sub">${t('old')}: ${esc(ex)}</div>`:''}${rc?`<select class="rm" data-r="${x.r}"><option value=""></option>${S.rems.map(m=>`<option ${m.t===(rr[x.r]||{}).t?'selected':''}>${esc(m.t)}</option>`).join('')}</select>`:''}</div><input class="g" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-r="${x.r}" value="${esc(g[x.r]??'')}" placeholder="${esc(ex)}"></div>`}).join('')}
+<details class="card"><summary>${t('rc')}</summary><select data-c="erc"><option value="0">${t('rn')}</option>${d.cols.filter(c=>c.c!==S.col).map(c=>`<option value="${c.c}" ${c.c===rc?'selected':''}>${L(c.c)} — ${esc(c.l)}</option>`).join('')}</select></details>
+<div class="bottom"><button class="btn sec" data-a="an">${t('bk')}</button><button class="btn" data-a="toRv">${t('rv')}</button></div>`;
+ a.querySelectorAll('.g').forEach(i=>mark(i));cnt();
+ const ac=a.querySelector('.chip.on[data-k="ec"]');if(ac)ac.scrollIntoView({inline:'center',block:'nearest'});
+ setTimeout(()=>{const f0=[...a.querySelectorAll('.g')].find(i=>!i.value&&!i.placeholder)||a.querySelector('.g');if(f0)f0.focus()},60)}
+function vRl(a){a.innerHTML=`${head()}<h2>${t('rl')}</h2><p class="warn">${t('rh')}</p><div class="card">${S.rems.map((m,i)=>`<div class="row"><input class="rp" type="number" min="0" max="100" value="${m.p}" data-i="${i}" placeholder="${t('rp')}" style="width:96px"><input class="rt" type="text" value="${esc(m.t)}" data-i="${i}" placeholder="${t('rt')}"><button class="chip" data-a="rdel" data-i="${i}">×</button></div>`).join('')}</div><div class="bottom"><button class="btn sec" data-a="radd">${t('ad')}</button><button class="btn" data-a="an">${t('bk')}</button></div>`}
+function autoRem(i){if(!S.rcCur)return;const n=num(i.value.trim()),e=rmE(S.sheet,S.col,i.dataset.r);if(!e.m){e.t=isFinite(n)&&n<=S.max?remarkOf(n):'';const q=document.querySelector('select.rm[data-r="'+i.dataset.r+'"]');if(q)q.value=e.t}}
+function mark(i){const v=i.value.trim(),n=num(v),ok=v!==''&&isFinite(n)&&n<=S.max;i.classList.toggle('d',ok);i.classList.toggle('e',v!==''&&!ok);const r=i.closest('.st');if(r)r.classList.toggle('done',ok||(v===''&&!!i.placeholder))}
 function cnt(){const ins=[...document.querySelectorAll('.g')];const n=ins.filter(i=>i.value.trim()||i.placeholder).length;$('#cnt').textContent=`${t('dn')}: ${n}/${ins.length}`;$('#bar').style.width=(ins.length?n*100/ins.length:0)+'%'}
-function check(){const o={ms:[],iv:[],dp:[],ow:0,w:0,cells:[]};
- for(const sn in S.grades){const d=derive(sn);for(const c in S.grades[sn]){const es=S.grades[sn][c];if(!Object.values(es).some(v=>String(v).trim()))continue;const l=tx(d.ws.getCell(S.cfg[sn].hr,+c));
+function check(){const o={ms:[],iv:[],dp:[],ow:0,w:0,rw:0,cells:[]};
+ for(const sn in S.grades){const d=derive(sn);for(const c in S.grades[sn]){const es=S.grades[sn][c];if(!Object.values(es).some(v=>String(v).trim()))continue;const l=tx(d.ws.getCell(S.cfg[sn].hr,+c)),rc=rcOf(sn,d,+c);
   d.rows.forEach(x=>{const v=String(es[x.r]??'').trim(),ex=tx(d.ws.getCell(x.r,+c)),p=`${sn} · ${l} · ${x.n}`;
-   if(!v){if(!ex)o.ms.push(p)}else{const n=num(v);if(!isFinite(n)||n>S.max)o.iv.push(`${p}: ${v}`);else{o.w++;o.cells.push([sn,x.r,+c,n]);if(ex&&parseFloat(ex.replace(',','.'))!==n)o.ow++}}})}
+   if(!v){if(!ex)o.ms.push(p)}else{const n=num(v);if(!isFinite(n)||n>S.max)o.iv.push(`${p}: ${v}`);else{o.w++;o.cells.push([sn,x.r,+c,n]);if(ex&&parseFloat(ex.replace(',','.'))!==n)o.ow++;if(rc){const rt=((S.rem[sn]||{})[c]||{})[x.r],tt=rt&&rt.t;if(tt){o.rw++;o.cells.push([sn,x.r,rc,tt]);const e2=tx(d.ws.getCell(x.r,rc));if(e2&&e2!==tt)o.ow++}}}}})}
   const seen={};derive(sn).rows.forEach(x=>{seen[x.n]=(seen[x.n]||0)+1});Object.keys(seen).filter(k=>seen[k]>1).forEach(k=>o.dp.push(`${sn}: ${k}`))}
  return o}
-function vRv(a){const o=check(),blk=o.iv.length>0||o.w===0;const li=(x,k)=>x.length?`<div class="card"><b class="${k}">${x.length}</b> ${k==='bad'?'':''}<ul>${x.slice(0,60).map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`:'';
- a.innerHTML=`${head()}<h2>${t('rv')}</h2>
-<div class="card"><b class="ok">${t('wd')}: ${o.w}</b></div>
-${o.w===0?`<p class="bad">${t('pick')}</p>`:''}
-<h2>${t('ms')} (${o.ms.length})</h2>${li(o.ms,'bad')}
-<h2>${t('iv')} (${o.iv.length})</h2>${li(o.iv,'bad')}
-<h2>${t('dp')} (${o.dp.length})</h2>${li(o.dp,'bad')}
-<h2>${t('ow')}: ${o.ow}</h2><p class="warn">${t('wr')}</p>
+function vRv(a){const o=check(),blk=o.iv.length>0||o.w===0;
+ const stat=(n,l,k)=>`<div class="stat"><b class="${k}">${n}</b><span>${l}</span></div>`;
+ const li=(x,l)=>x.length?`<details class="card"><summary>${l} (${x.length})</summary><ul>${x.slice(0,80).map(y=>`<li>${esc(y)}</li>`).join('')}</ul></details>`:'';
+ a.innerHTML=`${head()}<h2>${t('rv')}</h2><div class="stats">${stat(o.w,t('wd'),'ok')}${o.rw?stat(o.rw,t('rw'),'ok'):''}${stat(o.ms.length,t('ms'),o.ms.length?'bad':'')}${stat(o.iv.length,t('iv'),o.iv.length?'bad':'')}${stat(o.dp.length,t('dp'),'')}${stat(o.ow,t('ow'),o.ow?'bad':'')}</div>
+${o.w===0?`<p class="bad">${t('pick')}</p>`:''}${li(o.iv,t('iv'))}${li(o.ms,t('ms'))}${li(o.dp,t('dp'))}<p class="warn">${t('wr')}</p>
 <label class="chk"><input type="checkbox" id="cf">${t('ok')}</label>
-<button class="btn" id="exb" data-a="export" disabled>${t('ex')}</button><button class="btn sec" data-a="ent">${t('bk')}</button>`;
+<div class="bottom"><button class="btn sec" data-a="ent">${t('bk')}</button><button class="btn" id="exb" data-a="export" disabled>${t('ex')}</button></div>`;
  $('#cf').onchange=e=>{$('#exb').disabled=!e.target.checked||blk}}
 async function exp(){const o=check();const wb=new ExcelJS.Workbook();await wb.xlsx.load(S.buf.slice(0));
  o.cells.forEach(([sn,r,c,n])=>{wb.getWorksheet(sn).getCell(r,c).value=n});
  const b=await wb.xlsx.writeBuffer();const u=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  const x=document.createElement('a');x.href=u;x.download=S.fname.replace(/\.xlsx$/i,'')+'-NOCTA.xlsx';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function loadBuf(buf,name,keep){try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf.slice(0));S.wb=wb;S.buf=buf;S.fname=name;
- if(!keep){S.cfg={};S.grades={};wb.worksheets.forEach(w=>{S.cfg[w.name]=auto(w)});S.sheet=wb.worksheets[0].name}save();go('an')}catch(e){alert(t('err'))}}
+ if(!keep){S.cfg={};S.grades={};S.rem={};wb.worksheets.forEach(w=>{S.cfg[w.name]=auto(w)});S.sheet=wb.worksheets[0].name}save();go('an')}catch(e){alert(t('err'))}}
 // Events
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='lang')setLang(S.lang==='ar'?'fr':'ar');else if(a==='resume'){const s=S.saved;S.cfg=s.cfg;S.grades=s.grades;S.max=s.max||10;await loadBuf(s.buf,s.fname,true)}
- else if(a==='home')go('home');else if(a==='an')go('an');else if(a==='toEnt')go('ent');else if(a==='ent')go('ent');else if(a==='toRv')go('rv');
+document.addEventListener('click',async e=>{const k=e.target.closest('[data-k]');
+ if(k){const v=k.dataset.v,f=S.cfg[S.sheet],q=k.dataset.k;if(q==='sh'){S.sheet=v;draw()}else if(q==='ct'){if(f.off[v])delete f.off[v];else f.off[v]=1;save();draw()}else if(q==='es'){S.sheet=v;S.col=null;draw()}else if(q==='ec'){S.col=+v;draw()}return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='lang')setLang(S.lang==='ar'?'fr':'ar');else if(a==='resume'){const s=S.saved;S.cfg=s.cfg;S.grades=s.grades;S.max=s.max||10;S.rem=s.rem||{};if(s.rems)S.rems=s.rems;await loadBuf(s.buf,s.fname,true)}
+ else if(a==='home')go('home');else if(a==='an')go('an');else if(a==='toEnt')go('ent');else if(a==='ent')go('ent');else if(a==='toRv')go('rv');else if(a==='rl')go('rl');else if(a==='rdel'){S.rems.splice(+b.dataset.i,1);save();draw()}else if(a==='radd'){S.rems.push({p:0,t:''});save();draw()}
  else if(a==='export'){b.disabled=true;try{await exp()}finally{b.disabled=false}}});
 document.addEventListener('change',async e=>{const t_=e.target,c=t_.dataset.c;
  if(t_.id==='f'&&t_.files[0]){const f=t_.files[0];await loadBuf(await f.arrayBuffer(),f.name)}
- else if(c==='sheet'){S.sheet=t_.value;draw()}else if(c==='hr'){S.cfg[S.sheet].hr=Math.max(1,+t_.value||1);S.cfg[S.sheet].off=auto(S.wb.getWorksheet(S.sheet)).off;save();draw()}
- else if(c==='nc'){S.cfg[S.sheet].nc=+t_.value;save();draw()}else if(c==='max'){S.max=Math.max(1,+t_.value||10);save()}
+ else if(c==='sheet'){S.sheet=t_.value;draw()}else if(c==='hr'){S.cfg[S.sheet]=auto(S.wb.getWorksheet(S.sheet),Math.max(1,+t_.value||1));save();draw()}
+ else if(c==='nc'){S.cfg[S.sheet].nc=+t_.value;save();draw()}else if(c==='pc'){S.cfg[S.sheet].pc=+t_.value;save();draw()}else if(c==='max'){S.max=Math.max(1,+t_.value||10);save()}
  else if(c==='col'){const f=S.cfg[S.sheet];if(t_.checked)delete f.off[t_.value];else f.off[t_.value]=1;save()}
- else if(c==='esheet'){S.sheet=t_.value;S.col=null;draw()}else if(c==='ecol'){S.col=+t_.value;draw()}});
-document.addEventListener('input',e=>{const i=e.target;if(!i.classList.contains('g'))return;i.value=i.value.replace(/[^\d.,]/g,'');
- ((S.grades[S.sheet]=S.grades[S.sheet]||{})[S.col]=S.grades[S.sheet][S.col]||{})[i.dataset.r]=i.value;mark(i);cnt();save()});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.classList.contains('g'))return;e.preventDefault();const all=[...document.querySelectorAll('.g')],n=all[all.indexOf(e.target)+1];n?(n.focus(),n.select()):e.target.blur()});
+ else if(c==='esheet'){S.sheet=t_.value;S.col=null;draw()}else if(c==='ecol'){S.col=+t_.value;draw()}else if(c==='erc'){const f=S.cfg[S.sheet];f.rm=f.rm||{};f.rm[S.col]=+t_.value;save();draw()}else if(t_.classList.contains('rm')){const e=rmE(S.sheet,S.col,t_.dataset.r);e.t=t_.value;e.m=t_.value?1:0;save()}});
+document.addEventListener('input',e=>{const i=e.target;if(i.classList.contains('rp')||i.classList.contains('rt')){const m=S.rems[+i.dataset.i];if(i.classList.contains('rp'))m.p=+i.value||0;else m.t=i.value;save();return}if(!i.classList.contains('g'))return;i.value=i.value.replace(/[^\d.,]/g,'');
+ ((S.grades[S.sheet]=S.grades[S.sheet]||{})[S.col]=S.grades[S.sheet][S.col]||{})[i.dataset.r]=i.value;autoRem(i);mark(i);cnt();save()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.classList.contains('g'))return;e.preventDefault();const all=[...document.querySelectorAll('.g')],n=all[all.indexOf(e.target)+1];n?(n.focus(),n.select()):nextCol()||e.target.blur()});
+document.addEventListener('focusin',e=>{const i=e.target;if(!i.classList||!i.classList.contains('g'))return;document.querySelectorAll('.st.act').forEach(x=>x.classList.remove('act'));const r=i.closest('.st');if(r)r.classList.add('act');i.select();setTimeout(()=>i.scrollIntoView({block:'center',behavior:'smooth'}),280)});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-getS().then(s=>{if(s&&s.buf){S.saved=s;S.lang=s.lang||'ar';document.documentElement.dir=S.lang==='ar'?'rtl':'ltr'}draw()});
+getS().then(s=>{if(s&&s.rems)S.rems=s.rems;if(s&&s.buf){S.saved=s;S.lang=s.lang||'ar';document.documentElement.dir=S.lang==='ar'?'rtl':'ltr'}draw()});
 </script>
 </body>
 </html>
